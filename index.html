@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BetBlaze - India's Premier Sports Betting Platform</title>
+  <meta name="description"
+    content="BetBlaze offers the best sports betting odds on Cricket, Football, Tennis and 60+ sports. Live betting, instant withdrawals via UPI. Join millions of bettors today!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <!-- Supabase JS SDK (UMD bundle – exposes window.supabase) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+</head>
+
+<body>
+
+  <!-- TOP PROMO BAR -->
+  <div class="promo-bar" id="promo-bar">
+    <div class="promo-bar-inner">
+      <span class="promo-tag">🔥 HOT</span>
+      <span>Welcome Bonus: Get 100% up to ₹10,000 on your first deposit!</span>
+      <a href="#" class="promo-cta" id="promo-claim-btn">Claim Now</a>
+    </div>
+    <button class="promo-close" id="promo-close-btn" aria-label="Close promo bar">✕</button>
+  </div>
+
+  <!-- HEADER -->
+  <header class="header" id="main-header">
+    <div class="header-inner">
+      <!-- Logo -->
+      <a href="#" class="logo" id="logo-link">
+        <div class="logo-icon">⚡</div>
+        <span class="logo-text">Bet<span class="logo-accent">Blaze</span></span>
+      </a>
+
+      <!-- Center Nav -->
+      <nav class="main-nav" id="main-nav">
+        <a href="#" class="nav-link active" id="nav-cricket">
+          🏏 Cricket
+        </a>
+        <a href="#" class="nav-link" id="nav-live">
+          <span class="live-dot"></span> In-Play
+          <span class="nav-badge">47</span>
+        </a>
+        <a href="#" class="nav-link" id="nav-my-bets">
+          🎫 My Bets
+        </a>
+        <a href="#" class="nav-link" id="nav-promo">
+          🎁 Promotions
+        </a>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="header-right">
+        <div class="currency-selector" id="currency-selector">
+          <span>🇮🇳</span> INR ▾
+        </div>
+        <button class="btn-login" id="btn-login">Log In</button>
+        <button class="btn-register" id="btn-register">Register</button>
+      </div>
+
+      <!-- Mobile Hamburger -->
+      <button class="hamburger" id="hamburger-btn" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <div class="mobile-drawer" id="mobile-drawer">
+    <div class="drawer-header">
+      <span class="logo-text">Bet<span class="logo-accent">Blaze</span></span>
+      <button class="drawer-close" id="drawer-close">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="#" class="drawer-link active">🏏 Cricket</a>
+      <a href="#" class="drawer-link">🔴 In-Play</a>
+      <a href="#" class="drawer-link" id="drawer-my-bets">🎫 My Bets</a>
+      <a href="#" class="drawer-link">🎁 Promotions</a>
+    </nav>
+    <div class="drawer-actions">
+      <button class="btn-login w-full" id="drawer-login">Log In</button>
+      <button class="btn-register w-full" id="drawer-register">Register</button>
+    </div>
+  </div>
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+
+  <!-- MAIN LAYOUT -->
+  <main class="main-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Sports</div>
+        <ul class="sports-list">
+          <li class="sport-item active" id="sport-cricket">
+            <span class="sport-emoji">🏏</span>
+            <span class="sport-name">Cricket</span>
+            <span class="sport-count">24</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Top Leagues</div>
+        <ul class="league-list">
+          <li class="league-item" id="league-ipl"><span>🇮🇳</span> IPL 2025</li>
+          <li class="league-item" id="league-t20"><span>🌍</span> ICC T20 World Cup</li>
+          <li class="league-item" id="league-bbl"><span>🇦🇺</span> Big Bash League</li>
+          <li class="league-item" id="league-psl"><span>🇵🇰</span> PSL 2025</li>
+          <li class="league-item" id="league-cpl"><span>🌴</span> Caribbean Premier League</li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">My Account</div>
+        <ul class="league-list">
+          <li class="league-item" id="sidebar-my-bets">🎫 My Bets</li>
+          <li class="league-item" id="sidebar-history">📜 Betting History</li>
+        </ul>
+      </div>
+
+      <!-- Wallet Panel (when logged in) -->
+      <div class="wallet-sidebar" id="wallet-sidebar-panel" style="display:none">
+        <div class="wallet-balance-label">Your Balance</div>
+        <div class="wallet-balance-amount">₹ <span id="sidebar-balance">5,000.00</span></div>
+        <button class="btn-deposit-sm" id="sidebar-deposit-btn">+ Deposit</button>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <div class="content-area">
+
+      <!-- HERO BANNER CAROUSEL -->
+      <section class="hero-carousel" id="hero-section">
+        <div class="carousel-track" id="carousel-track">
+          <!-- Slide 1 -->
+          <div class="carousel-slide slide-1" id="slide-1">
+            <div class="slide-content">
+              <div class="slide-tag">🔥 Welcome Offer</div>
+              <h1 class="slide-title">100% Bonus<br><span class="slide-accent">Up to ₹10,000</span></h1>
+              <p class="slide-desc">On your very first deposit. Use code <strong>BLAZE100</strong></p>
+              <button class="btn-slide-cta" id="hero-cta-1">Get Bonus Now</button>
+            </div>
+            <div class="slide-visual">
+              <div class="slide-visual-circle"></div>
+              <div class="slide-sport-icon">🏏</div>
+            </div>
+          </div>
+          <!-- Slide 2 -->
+          <div class="carousel-slide slide-2" id="slide-2">
+            <div class="slide-content">
+              <div class="slide-tag">⚡ Live Now</div>
+              <h1 class="slide-title">Live Betting<br><span class="slide-accent">Real Time Odds</span></h1>
+              <p class="slide-desc">Top live cricket matches. Bet on live overs in real-time!</p>
+              <button class="btn-slide-cta" id="hero-cta-2">Bet Live Now</button>
+            </div>
+            <div class="slide-visual">
+              <div class="slide-visual-circle slide-2-circle"></div>
+              <div class="slide-sport-icon">🏏</div>
+            </div>
+          </div>
+          <!-- Slide 3 -->
+          <div class="carousel-slide slide-3" id="slide-3">
+            <div class="slide-content">
+              <div class="slide-tag">💸 Fast Payments</div>
+              <h1 class="slide-title">Instant Withdraw<br><span class="slide-accent">Via UPI & Paytm</span></h1>
+              <p class="slide-desc">Withdraw winnings in under 5 minutes guaranteed</p>
+              <button class="btn-slide-cta" id="hero-cta-3">Start Winning</button>
+            </div>
+            <div class="slide-visual">
+              <div class="slide-visual-circle slide-3-circle"></div>
+              <div class="slide-sport-icon">💳</div>
+            </div>
+          </div>
+        </div>
+        <!-- Carousel Controls -->
+        <button class="carousel-btn prev" id="carousel-prev">‹</button>
+        <button class="carousel-btn next" id="carousel-next">›</button>
+        <div class="carousel-dots" id="carousel-dots">
+          <button class="dot active" id="dot-0"></button>
+          <button class="dot" id="dot-1"></button>
+          <button class="dot" id="dot-2"></button>
+        </div>
+      </section>
+
+      <!-- STATS BAR -->
+      <section class="stats-bar" id="stats-bar">
+        <div class="stat-item">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Cricket Focus</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num">100+</div>
+          <div class="stat-label">Cricket Markets</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num live-pulse">47</div>
+          <div class="stat-label">Live Now 🔴</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num">5 min</div>
+          <div class="stat-label">Withdrawal</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num">24/7</div>
+          <div class="stat-label">Support</div>
+        </div>
+      </section>
+
+      <!-- LIVE MATCHES -->
+      <section class="section" id="live-section">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="live-indicator"></span> Live Matches
+          </h2>
+          <a href="#" class="section-link" id="view-all-live">View All →</a>
+        </div>
+        <div class="matches-grid" id="live-matches-grid">
+          <!-- Match cards injected by JS -->
+        </div>
+      </section>
+
+      <!-- CRICKET UPCOMING -->
+      <section class="section" id="cricket-section">
+        <div class="section-header">
+          <h2 class="section-title">🏏 Cricket – Upcoming</h2>
+          <div class="odds-format-toggle">
+            <button class="format-btn active" id="format-decimal">Dec</button>
+            <button class="format-btn" id="format-fractional">Frac</button>
+            <button class="format-btn" id="format-american">Amer</button>
+          </div>
+        </div>
+        <div class="match-table" id="cricket-table">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+
+      <!-- POPULAR BETS -->
+      <section class="section" id="popular-section">
+        <div class="section-header">
+          <h2 class="section-title">🔥 Popular Bets Today</h2>
+          <a href="#" class="section-link" id="view-all-popular">View All →</a>
+        </div>
+        <div class="popular-grid" id="popular-grid">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+
+      <!-- PAYMENT METHODS -->
+      <section class="payment-section" id="payment-section">
+        <div class="section-header">
+          <h2 class="section-title">💳 Payment Methods</h2>
+        </div>
+        <div class="payment-methods" id="payment-methods">
+          <div class="payment-card" id="pay-upi">
+            <div class="pay-icon">📱</div>
+            <div class="pay-name">UPI</div>
+          </div>
+          <div class="payment-card" id="pay-paytm">
+            <div class="pay-icon">💙</div>
+            <div class="pay-name">Paytm</div>
+          </div>
+          <div class="payment-card" id="pay-phonepe">
+            <div class="pay-icon">💜</div>
+            <div class="pay-name">PhonePe</div>
+          </div>
+          <div class="payment-card" id="pay-gpay">
+            <div class="pay-icon">🔵</div>
+            <div class="pay-name">Google Pay</div>
+          </div>
+          <div class="payment-card" id="pay-netbanking">
+            <div class="pay-icon">🏦</div>
+            <div class="pay-name">Net Banking</div>
+          </div>
+          <div class="payment-card" id="pay-crypto">
+            <div class="pay-icon">₿</div>
+            <div class="pay-name">Crypto</div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /content-area -->
+
+    <!-- BET SLIP -->
+    <aside class="bet-slip" id="bet-slip">
+      <div class="bet-slip-header">
+        <span>🎫 Bet Slip</span>
+        <span class="bet-count-badge" id="bet-count-badge">0</span>
+        <button class="clear-bets-btn" id="clear-bets-btn">Clear All</button>
+      </div>
+      <div class="bet-slip-tabs">
+        <button class="slip-tab active" id="slip-tab-single">Single</button>
+        <button class="slip-tab" id="slip-tab-multi">Multi</button>
+        <button class="slip-tab" id="slip-tab-system">System</button>
+      </div>
+      <div class="bet-slip-empty" id="bet-slip-empty">
+        <div class="empty-icon">🎯</div>
+        <p>Select odds to add<br>bets to your slip</p>
+      </div>
+      <div class="bet-slip-items" id="bet-slip-items"></div>
+      <div class="bet-slip-footer" id="bet-slip-footer" style="display:none">
+        <div class="slip-row">
+          <span>Total Stake</span>
+          <span id="total-stake">₹0.00</span>
+        </div>
+        <div class="slip-row highlight">
+          <span>Potential Win</span>
+          <span id="potential-win">₹0.00</span>
+        </div>
+        <button class="btn-place-bet" id="btn-place-bet">Place Bet</button>
+      </div>
+    </aside>
+
+  </main><!-- /main-layout -->
+
+  <!-- FOOTER -->
+  <footer class="footer" id="main-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">
+            <div class="logo-icon">⚡</div>
+            <span class="logo-text">Bet<span class="logo-accent">Blaze</span></span>
+          </div>
+          <p class="footer-tagline">India's most trusted sports prediction & entertainment platform. Play responsibly.
+          </p>
+          <div class="footer-rating">
+            ⭐⭐⭐⭐⭐ <span>4.8 / 5 (120K+ Reviews)</span>
+          </div>
+          <div class="age-notice">🔞 18+ Only</div>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Sports</div>
+          <ul>
+            <li><a href="#" id="ft-cricket">Cricket</a></li>
+            <li><a href="#" id="ft-ipl">IPL</a></li>
+            <li><a href="#" id="ft-t20">T20 World Cup</a></li>
+            <li><a href="#" id="ft-odi">ODI Matches</a></li>
+            <li><a href="#" id="ft-test">Test Matches</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Company</div>
+          <ul>
+            <li><a href="#" id="ft-about">About Us</a></li>
+            <li><a href="#" id="ft-careers">Careers</a></li>
+            <li><a href="#" id="ft-blog">Blog</a></li>
+            <li><a href="#" id="ft-press">Press</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Support</div>
+          <ul>
+            <li><a href="#" id="ft-help">Help Center</a></li>
+            <li><a href="#" id="ft-responsible">Responsible Gaming</a></li>
+            <li><a href="#" id="ft-terms">Terms & Conditions</a></li>
+            <li><a href="#" id="ft-privacy">Privacy Policy</a></li>
+            <li><a href="#" id="ft-contact">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 BetBlaze. All rights reserved. | For entertainment purposes only. Please gamble responsibly.</p>
+        <div class="footer-socials">
+          <a href="#" class="social-btn" id="social-twitter">𝕏</a>
+          <a href="#" class="social-btn" id="social-instagram">📸</a>
+          <a href="#" class="social-btn" id="social-youtube">▶</a>
+          <a href="#" class="social-btn" id="social-telegram">✈</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-overlay" id="login-modal-overlay">
+    <div class="modal" id="login-modal">
+      <button class="modal-close" id="login-modal-close">✕</button>
+      <div class="modal-logo">⚡ BetBlaze</div>
+      <h2 class="modal-title">Welcome Back!</h2>
+      <p class="modal-subtitle">Log in to your account</p>
+      <form class="modal-form" id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email / Phone</label>
+          <input type="text" id="login-email" placeholder="Enter email or phone" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="login-password" placeholder="Enter password" autocomplete="current-password" />
+            <button type="button" class="toggle-pass" id="toggle-login-pass">👁</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="remember-me" /> Remember me
+          </label>
+          <a href="#" class="forgot-link" id="forgot-pass-link">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn-modal-submit" id="login-submit-btn">Log In</button>
+      </form>
+      <p class="modal-switch">Don't have an account? <a href="#" id="switch-to-register">Register here</a></p>
+    </div>
+  </div>
+
+  <!-- REGISTER MODAL -->
+  <div class="modal-overlay" id="register-modal-overlay">
+    <div class="modal modal-wide" id="register-modal">
+      <button class="modal-close" id="register-modal-close">✕</button>
+      <div class="modal-logo">⚡ BetBlaze</div>
+      <h2 class="modal-title">Create Account</h2>
+      <p class="modal-subtitle">Join millions of players today</p>
+      <form class="modal-form" id="register-form">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="reg-first">First Name</label>
+            <input type="text" id="reg-first" placeholder="First name" />
+          </div>
+          <div class="form-group">
+            <label for="reg-last">Last Name</label>
+            <input type="text" id="reg-last" placeholder="Last name" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" placeholder="your@email.com" />
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Phone Number</label>
+          <div class="phone-group">
+            <span class="phone-prefix">🇮🇳 +91</span>
+            <input type="tel" id="reg-phone" placeholder="9876543210" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="reg-password" placeholder="Min. 8 characters" />
+            <button type="button" class="toggle-pass" id="toggle-reg-pass">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-promo">Promo Code (Optional)</label>
+          <input type="text" id="reg-promo" placeholder="BLAZE100" />
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="reg-terms" /> I agree to <a href="#">Terms & Conditions</a> and confirm I am 18+
+        </label>
+        <button type="submit" class="btn-modal-submit" id="register-submit-btn">Create Account & Get Bonus</button>
+      </form>
+      <p class="modal-switch">Already have an account? <a href="#" id="switch-to-login">Login here</a></p>
+    </div>
+  </div>
+
+  <!-- WALLET MODAL -->
+  <div class="modal-overlay" id="wallet-modal-overlay">
+    <div class="modal modal-wide" id="wallet-modal">
+      <button class="modal-close" id="wallet-modal-close">✕</button>
+      <h2 class="modal-title">💰 My Wallet</h2>
+      <div class="wallet-balance-display">
+        <div class="wbd-label">Available Balance</div>
+        <div class="wbd-amount">₹ <span id="wallet-display-amount">5,000.00</span></div>
+      </div>
+      <div class="wallet-tabs">
+        <button class="wallet-tab active" id="wtab-deposit">Deposit</button>
+        <button class="wallet-tab" id="wtab-withdraw">Withdraw</button>
+        <button class="wallet-tab" id="wtab-bets">My Bets</button>
+        <button class="wallet-tab" id="wtab-history">History</button>
+      </div>
+      <!-- Deposit Panel -->
+      <div class="wallet-panel" id="panel-deposit">
+        <div class="quick-amounts" id="quick-amounts">
+          <button class="quick-amt" data-amount="500">₹500</button>
+          <button class="quick-amt" data-amount="1000">₹1,000</button>
+          <button class="quick-amt" data-amount="2000">₹2,000</button>
+          <button class="quick-amt" data-amount="5000">₹5,000</button>
+          <button class="quick-amt" data-amount="10000">₹10,000</button>
+          <button class="quick-amt" data-amount="25000">₹25,000</button>
+        </div>
+        <div class="form-group">
+          <label for="deposit-amount">Custom Amount (₹)</label>
+          <input type="number" id="deposit-amount" placeholder="Enter amount" min="100" />
+        </div>
+        <div class="payment-select" id="payment-select">
+          <div class="pay-option selected" data-method="upi" id="pay-opt-upi">
+            <span>📱</span> UPI
+          </div>
+          <div class="pay-option" data-method="paytm" id="pay-opt-paytm">
+            <span>💙</span> Paytm
+          </div>
+          <div class="pay-option" data-method="phonepe" id="pay-opt-phonepe">
+            <span>💜</span> PhonePe
+          </div>
+          <div class="pay-option" data-method="netbanking" id="pay-opt-netbanking">
+            <span>🏦</span> Net Banking
+          </div>
+        </div>
+        <button class="btn-modal-submit" id="btn-deposit-confirm">Deposit Now</button>
+      </div>
+      <!-- Withdraw Panel -->
+      <div class="wallet-panel hidden" id="panel-withdraw">
+        <div class="form-group">
+          <label for="withdraw-amount">Withdraw Amount (₹)</label>
+          <input type="number" id="withdraw-amount" placeholder="Enter amount" min="100" />
+        </div>
+        <div class="form-group">
+          <label for="withdraw-upi">UPI ID</label>
+          <input type="text" id="withdraw-upi" placeholder="yourname@upi" />
+        </div>
+        <button class="btn-modal-submit" id="btn-withdraw-confirm">Withdraw Now</button>
+        <p class="withdraw-note">⚡ Withdrawals processed within 5 minutes</p>
+      </div>
+      <!-- History Panel -->
+      <div class="wallet-panel hidden" id="panel-history">
+        <div class="history-list" id="history-list">
+          <div style="text-align:center;padding:24px;color:var(--text-muted)">Loading transaction history…</div>
+        </div>
+      </div>
+      <!-- Bets Panel -->
+      <div class="wallet-panel hidden" id="panel-bets">
+        <div class="bets-list" id="my-bets-list">
+          <div style="text-align:center;padding:24px;color:var(--text-muted)">Loading your bets…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMULATED PAYMENT GATEWAY MODAL -->
+  <div class="modal-overlay" id="pg-modal-overlay">
+    <div class="modal pg-modal" id="pg-modal">
+      <div class="pg-header">
+        <div class="pg-logo">💳 Secure Checkout</div>
+        <button class="modal-close" id="pg-modal-close" style="top: 15px; right: 15px;">✕</button>
+      </div>
+      <div class="pg-body">
+        <div class="pg-amount-box">
+          <div class="pg-label">Amount to Pay</div>
+          <div class="pg-amount" id="pg-amount-display">₹0.00</div>
+        </div>
+        <div class="pg-methods">
+          <div class="pg-method active">
+            <span class="pg-method-icon">📱</span> UPI ID / QR
+          </div>
+          <div class="pg-method">
+            <span class="pg-method-icon">💳</span> Cards
+          </div>
+          <div class="pg-method">
+            <span class="pg-method-icon">🏦</span> Net Banking
+          </div>
+        </div>
+        <div class="pg-qr-section" id="pg-qr-section">
+          <p class="pg-scan-text">Scan QR Code to Pay</p>
+          <div class="pg-qr-placeholder">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=betblaze@ybl&pn=BetBlaze&am=0" id="pg-qr-img" alt="UPI QR" />
+          </div>
+          <div class="pg-divider"><span>OR</span></div>
+          <button class="btn-pg-pay" id="btn-pg-pay">Pay Now via UPI App</button>
+        </div>
+        
+        <div class="pg-processing hidden" id="pg-processing">
+          <div class="pg-spinner"></div>
+          <p>Processing Payment...</p>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 5px;">Please don't close this window.</p>
+        </div>
+
+        <div class="pg-success hidden" id="pg-success">
+          <div class="pg-success-icon">✅</div>
+          <h3>Payment Successful!</h3>
+          <p>Redirecting back to BetBlaze...</p>
+        </div>
+      </div>
+      <div class="pg-footer">
+        🔒 100% Secure & Encrypted by <span style="font-weight:700; color:var(--text)">BetBlaze Payments</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Load Razorpay SDK, Supabase config, then main script -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
